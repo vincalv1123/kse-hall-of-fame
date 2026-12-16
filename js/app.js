@@ -1,10 +1,10 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202612161720';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161720';
-import { buildModel, optimalPoints } from './model.js?v=202612161720';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161720';
+import { CONFIG } from './config.js?v=202612161730';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161730';
+import { buildModel, optimalPoints } from './model.js?v=202612161730';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161730';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -434,8 +434,6 @@ function allTimeParts() {
         <span class="bar"><i style="width:${c.score}%;background:${color}"></i></span></span>
         <span class="val">${Math.round(c.score)}</span></summary>${scoreParts(careerPartRows(c), mlink(c.id), 'Career')}</details>`;
     }).join('')}</div><span class="note">Tap a row for the score's parts. Tap a name for the manager's profile.</span>`));
-  // Everything from here to the head-to-head grid lives on the Records tab.
-  out = rec;
   if (LG.format === 'dynasty' && M.scout && Object.keys(M.scout).length) {
     const sc = Object.values(M.scout).sort((x, y) => y.score - x.score);
     out.push(section(`<div class="head"><h2>Scout grade</h2><span class="note">Rookie drafting · 0–100 · 50 is average</span></div>
@@ -445,6 +443,8 @@ function allTimeParts() {
       <span class="note">From every rookie draft: value per pick vs. slot (60%), hit rate (25%) and elite rate (15%), with young picks counting less. It’s also the draft part of the Manager Score in dynasty (20%). <a href="${PX}drafts">Rookie drafts →</a></span>`));
   }
 
+  // Everything from here to the head-to-head grid lives on the Records tab.
+  out = rec;
   if (M.records.length) {
     out.push(section(`<h2>Single-game records</h2><div class="tiles">${M.records.map(r => `
       ${(() => { const S = seasonOf(r.season); const key = r.week && r.owner ? gameKey(S, r.week, ridOf(S, r.owner)) : null;
