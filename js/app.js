@@ -1,10 +1,10 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202612161745';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161745';
-import { buildModel, optimalPoints } from './model.js?v=202612161745';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161745';
+import { CONFIG } from './config.js?v=202612161755';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161755';
+import { buildModel, optimalPoints } from './model.js?v=202612161755';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161755';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -481,8 +481,10 @@ function allTimeParts() {
 
   // Everything from here to the head-to-head grid lives on the Records tab.
   out = rec;
-  if (M.records.length) {
-    out.push(section(`<h2>Single-game records</h2><div class="tiles">${M.records.map(r => `
+  // Streaks have their own section (Streaks & droughts), so only single games here.
+  const gameRecs = M.records.filter(r => !/streak/i.test(r.label || r.title || r.name || ''));
+  if (gameRecs.length) {
+    out.push(section(`<h2>Single-game records</h2><div class="tiles">${gameRecs.map(r => `
       ${(() => { const S = seasonOf(r.season); const key = r.week && r.owner ? gameKey(S, r.week, ridOf(S, r.owner)) : null;
         const inner = `${r.isNew ? '<span class="tag gold" style="align-self:flex-start">New record</span>' : ''}
       <span class="k">${esc(r.label)}</span><span class="v">${esc(r.display)}</span><span class="w">${esc(r.who)}</span>
