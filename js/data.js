@@ -2,7 +2,7 @@
 // Finished seasons never change, so they are cached in the browser;
 // the current season is always fetched fresh.
 
-import { CONFIG } from './config.js?v=202611190417';
+import { CONFIG } from './config.js?v=202612161500';
 
 const API = 'https://api.sleeper.app/v1';
 const CACHE_VERSION = 'v7'; // v7: picks carry their draft slot, so traded picks can be valued
@@ -122,6 +122,7 @@ async function loadSeason(league, state, isCurrent) {
     rosterPositions: league.roster_positions,
     playoffWeekStart: pstart,
     playoffTeams: league.settings.playoff_teams || 6,
+    playoffSeedType: league.settings.playoff_seed_type || 0,
     waiverType: league.settings.waiver_type,
     waiverBudget: league.settings.waiver_budget,
     scoredThrough,
