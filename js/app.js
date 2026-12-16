@@ -1,10 +1,10 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202612161810';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161810';
-import { buildModel, optimalPoints } from './model.js?v=202612161810';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161810';
+import { CONFIG } from './config.js?v=202612161825';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161825';
+import { buildModel, optimalPoints } from './model.js?v=202612161825';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161825';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -1513,20 +1513,8 @@ function viewPlayoffs() {
       <a class="btn" href="${PX}s${cur.season}">Playoff and title odds →</a></div></details>`;
   }
   done.forEach((S, k) => {
-    const seed = r => S.st[r].rank;
-    const games = S.games.filter(g => g.playoff);
-    const total = games.reduce((m, g) => Math.max(m, g.round || 0), 0);
-    const byes = byeCountFor(S);
-    const byeTeams = S.standings.slice(0, byes).map(x => x.rid);
-    const rounds = [];
-    for (let r = 1; r <= total; r++) rounds.push(games.filter(g => g.round === r));
-    const gameRow = g => { const aw = g.ap > g.bp;
-      return `<div class="pgame"><div class="line2"><span class="${aw ? 'lead-t' : 'trail-t'}"><span class="num note">${seed(g.a)}</span> ${name(S.ownerOf[g.a])}</span><span class="num ${aw ? '' : 'trail-t'}">${f2(g.ap)}</span></div>
-        <div class="line2"><span class="${!aw ? 'lead-t' : 'trail-t'}"><span class="num note">${seed(g.b)}</span> ${name(S.ownerOf[g.b])}</span><span class="num ${!aw ? '' : 'trail-t'}">${f2(g.bp)}</span></div></div>`; };
     brackets += `<details class="calc"${k === 0 && !brackets ? ' open' : ''}><summary><span>${S.season}${S.champion ? ` · <span class="gold-t">${name(S.ownerOf[S.champion])}</span>` : ''}</span></summary><div class="calc-body">
-      ${byeTeams.length ? `<p class="note" style="margin:0">Byes: ${byeTeams.map(r => '<span class="num">' + seed(r) + '</span> ' + name(S.ownerOf[r])).join(', ')}</p>` : ''}
-      ${rounds.map((g, i) => `<div class="stack" style="gap:8px"><span class="note" style="text-transform:uppercase;letter-spacing:.05em;font-size:11px">${ROUND_NAMES(total, i + 1)} · Week ${S.playoffWeekStart + i}</span>${g.map(gameRow).join('')}</div>`).join('')}
-      ${S.champion ? `<p style="margin:0;display:flex;align-items:center;gap:8px">${TROPHY(GOLD, 16)} <b>${name(S.ownerOf[S.champion])}</b> <span class="note">won the ${S.season} title</span></p>` : ''}
+      ${seasonBracket(S)}
     </div></details>`;
   });
   out.push(section(`<h2>Brackets</h2><div style="display:flex;flex-direction:column;gap:8px">${brackets || '<p class="lead">No playoffs yet.</p>'}</div>
