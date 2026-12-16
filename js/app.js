@@ -1,10 +1,10 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202612161825';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161825';
-import { buildModel, optimalPoints } from './model.js?v=202612161825';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161825';
+import { CONFIG } from './config.js?v=202612161840';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202612161840';
+import { buildModel, optimalPoints } from './model.js?v=202612161840';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202612161840';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -2651,7 +2651,7 @@ function setRefresh(state) {
 }
 if ($refresh) $refresh.addEventListener('click', async () => {
   setRefresh('busy');
-  clearSavedSeasons();
+  await clearSavedSeasons();
   Object.keys(models).forEach(k => { delete models[k]; });
   Object.keys(loading).forEach(k => { delete loading[k]; });
   const y = window.scrollY;
