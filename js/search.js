@@ -2,7 +2,7 @@
 // season, week and player it is about, and answers from the league data.
 // Rule-based, so it understands the question shapes listed in EXAMPLES and HELP.
 
-import { parseRank, rankAnswer } from './rank.js?v=202612290725';
+import { parseRank, rankAnswer } from './rank.js?v=202612290745';
 
 export const EXAMPLES = [
   "vpcalv's highest scoring player week 7 2023",
