@@ -1,12 +1,12 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701011830';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011830';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011830';
-import { winChances } from './livesim.js?v=202701011830';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011830';
-import { helperHtml, bindHelper } from './helper.js?v=202701011830';
+import { CONFIG } from './config.js?v=202701011850';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011850';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011850';
+import { winChances } from './livesim.js?v=202701011850';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011850';
+import { helperHtml, bindHelper } from './helper.js?v=202701011850';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -2718,8 +2718,7 @@ function viewSearch() {
   return section(`<div class="eyebrow">${SEARCH_ICON} Stat search</div>
     <h1>Ask the archive. <span class="soft">Any manager, season, week or player.</span></h1>
     ${searchForm('search-q', lastQuery)}
-    <div class="chips">${(LG === CONFIG.leagues[0] ? EXAMPLES : examplesFor(M)).map(x => `<button type="button" class="chip ex" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-    <button type="button" class="btn ghost sm" id="sh-open" style="margin-top:12px">Search helper: every search →</button>`, 'hero') +
+    <button type="button" class="btn ghost sm" id="sh-open" style="margin-top:14px">Search helper: every search →</button>`, 'hero') +
     section(`<div id="results" aria-live="polite">${lastQuery ? runQuery(lastQuery) : HELP}</div>`);
 }
 // Search helper: the full list of questions, each with pickers for its blanks.
