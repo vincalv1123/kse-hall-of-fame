@@ -4,7 +4,7 @@
 // (shrunk halfway toward average), then blended 50/50 with Sleeper's projection for the week. Questionable players
 // can sit; teammates rise and fall together. In the playoffs it runs live: finished players are locked in and
 // players in progress only have their remaining share of the game simulated (game clock from ESPN's scoreboard).
-import { cacheGet, cacheSet } from './data.js?v=202701011300';
+import { cacheGet, cacheSet } from './data.js?v=202701011250';
 
 const API = 'https://api.sleeper.app/v1';
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';

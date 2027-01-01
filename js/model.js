@@ -1,7 +1,7 @@
 // Turns raw Sleeper data into every stat, award and score the site shows.
 // Pure functions only: nothing here touches the page or the network.
 
-import { CONFIG } from './config.js?v=202701011300';
+import { CONFIG } from './config.js?v=202701011250';
 
 const ELIGIBLE = {
   QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['DEF'],
@@ -667,8 +667,8 @@ function simulateOdds(S, raw, byWeek, st, overrides) {
     Object.values(byWeek[w] || {}).forEach(m => { if (m.matchup_id != null) (groups[m.matchup_id] = groups[m.matchup_id] || []).push(m.roster_id); });
     Object.values(groups).forEach(g => { if (g.length === 2) future.push([g[0], g[1], w]); });
   }
-  const made = {}; const top = {}; const titles = {}; const finals = {}; const byes = {};
-  rids.forEach(r => { made[r] = 0; top[r] = 0; titles[r] = 0; finals[r] = 0; byes[r] = 0; });
+  const made = {}; const top = {}; const titles = {}; const finals = {}; const byes = {}; const seconds = {}; const thirds = {};
+  rids.forEach(r => { made[r] = 0; top[r] = 0; titles[r] = 0; finals[r] = 0; byes[r] = 0; seconds[r] = 0; thirds[r] = 0; });
   // First-round byes go to the top seeds when the playoff field isn't a power of two (6 teams: seeds 1–2).
   let bracketSize = 1; while (bracketSize < S.playoffTeams) bracketSize *= 2;
   const byeCount = bracketSize - S.playoffTeams;
@@ -689,15 +689,18 @@ function simulateOdds(S, raw, byWeek, st, overrides) {
   function bracketFromSeeds(seeds) {
     let size = 1; while (size < seeds.length) size *= 2;
     let field = seedOrder(size).map(k => seeds[k - 1]);
-    let finalists = null; let rd = 0;
+    let finalists = null; let rd = 0; let third = null;
     while (field.length > 1) {
       rd++;
       if (field.length === 2) finalists = field.slice();
       const next = [];
       for (let i = 0; i < field.length; i += 2) next.push(play(field[i], field[i + 1], rd));
+      // Third-place game: the two semifinal losers, played alongside the final.
+      if (field.length === 4) { const losers = [0, 2].map(i => (next[i / 2] === field[i] ? field[i + 1] : field[i])); third = play(losers[0], losers[1], rd + 1); }
       field = next;
     }
-    return { champ: field[0], finalists: finalists || field };
+    const champ = field[0]; const fin = finalists || field;
+    return { champ, finalists: fin, runner: fin.find(r => r !== champ) ?? null, third };
   }
   // Once the playoffs start, play out Sleeper's real bracket and keep games already decided.
   const bracketLive = S.scoredThrough >= lastReg && (raw.winners || []).some(m => typeof m.t1 === 'number');
@@ -705,8 +708,8 @@ function simulateOdds(S, raw, byWeek, st, overrides) {
   const seedRank = rids.slice().sort((a, b) => (st[b].wins + st[b].ties / 2) - (st[a].wins + st[a].ties / 2) || st[b].pf - st[a].pf);
   function bracketFromSleeper() {
     const res = {};
-    const matches = raw.winners.filter(m => !m.p || m.p === 1).slice().sort((a, b) => a.r - b.r || a.m - b.m);
-    let champ = null; let finalists = null;
+    const matches = raw.winners.filter(m => !m.p || m.p === 1 || m.p === 3).slice().sort((a, b) => a.r - b.r || a.m - b.m);
+    let champ = null; let finalists = null; let third = null;
     // Sleeper leaves a bye team's next opponent blank (no t2_from) until the round before it is over.
     // Fill those slots from last round's winners that no later game points to: with re-seeding (both KSE
     // leagues) the best bye seed meets the worst seed left; without it, the best bye seed meets the winner
@@ -742,9 +745,10 @@ function simulateOdds(S, raw, byWeek, st, overrides) {
         let w; if (m.w && week <= S.scoredThrough) w = m.w; else { const sp = spanOf(raw, m.r); w = (sp[0] <= S.currentWeek && S.currentWeek <= sp[1] ? ovr(a, b, S.currentWeek) : null) ?? play(a, b, m.r); }
         res[m.m] = { w, l: w === a ? b : a };
         if (m.p === 1) { champ = w; finalists = [a, b]; }
+        if (m.p === 3) third = w;
       });
     });
-    return { champ, finalists: finalists || [] };
+    return { champ, finalists: finalists || [], runner: finalists ? finalists.find(r => r !== champ) ?? null : null, third };
   }
   for (let i = 0; i < N; i++) {
     const wins = {}; const pf = {};
@@ -764,9 +768,11 @@ function simulateOdds(S, raw, byWeek, st, overrides) {
     const out = bracketLive ? bracketFromSleeper() : bracketFromSeeds(seeds);
     if (out.champ != null) titles[out.champ]++;
     out.finalists.forEach(r => { if (r != null) finals[r]++; });
+    if (out.runner != null) seconds[out.runner]++;
+    if (out.third != null) thirds[out.third]++;
   }
   const out = {};
-  rids.forEach(r => { out[r] = { playoffs: bracketLive ? (S.playoffRids.has(r) ? 1 : 0) : made[r] / N, first: top[r] / N, bye: byes[r] / N, title: titles[r] / N, final: finals[r] / N }; });
+  rids.forEach(r => { out[r] = { playoffs: bracketLive ? (S.playoffRids.has(r) ? 1 : 0) : made[r] / N, first: top[r] / N, bye: byes[r] / N, title: titles[r] / N, final: finals[r] / N, second: seconds[r] / N, third: thirds[r] / N }; });
   return { byRid: out, remainingWeeks: Math.max(0, lastReg - S.scoredThrough), bracketLive, byeCount };
 }
 

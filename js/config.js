@@ -10,7 +10,8 @@ export const CONFIG = {
     // 2024: roster 10 was Harryb69 (his stats join his other seasons); roster 12 was Gilbertpog.
     { key: 'redraft', name: 'KSE Sleeper', short: 'KSE Sleeper', leagueId: '1312006417497989120', format: 'redraft',
       ownerFixes: { '2024': { 10: '695454131292299264', 12: '1124112046297010176' } } },
-    { key: 'dynasty', name: 'Kse Dynasty III', short: 'Dynasty', leagueId: '1312005992099102720', format: 'dynasty' }
+    // placeOdds: the title odds table also shows the chances of finishing 2nd and 3rd (both get paid here).
+    { key: 'dynasty', name: 'Kse Dynasty III', short: 'Dynasty', leagueId: '1312005992099102720', format: 'dynasty', placeOdds: true }
   ],
 
   // Manager Score weights (must add up to 1).

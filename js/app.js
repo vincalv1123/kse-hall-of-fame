@@ -1,11 +1,11 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701011300';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011300';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011300';
-import { winChances } from './livesim.js?v=202701011300';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011300';
+import { CONFIG } from './config.js?v=202701011250';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011250';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011250';
+import { winChances } from './livesim.js?v=202701011250';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011250';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -749,16 +749,17 @@ function oddsSection(S) {
   const ml = r => mlink(S.ownerOf[r]);
       const O = S.odds;
       const pctLabel = x => { const p = x * 100; return p >= 99.5 && p < 100 ? '>99%' : p > 0 && p < 0.5 ? '<1%' : Math.round(p) + '%'; };
-      const rows = S.rids.slice().sort((a, b) => O.byRid[b].title - O.byRid[a].title || O.byRid[b].playoffs - O.byRid[a].playoffs);
+      const rows = S.rids.slice().sort((a, b) => O.byRid[b].title - O.byRid[a].title || (O.byRid[b].second || 0) - (O.byRid[a].second || 0) || (O.byRid[b].third || 0) - (O.byRid[a].third || 0) || O.byRid[b].playoffs - O.byRid[a].playoffs);
+      const places = !!LG.placeOdds; // 2nd and 3rd (leagues that pay them)
       const showPlayoffs = !O.bracketLive;
       const fav = rows[0];
       return section(`<div class="head"><h2>${showPlayoffs ? 'Playoff and title odds' : 'Title odds'}</h2><span class="note">${CONFIG.simulations.toLocaleString()} simulated seasons</span></div>
         <p class="lead">${nm(fav)} is the title favorite at ${pctLabel(O.byRid[fav].title)}.</p>
-        <div class="scroll"><table class="table"><thead><tr><th>Team</th>${showPlayoffs ? '<th>Playoffs</th>' : ''}${showPlayoffs && O.byeCount ? '<th>Bye</th>' : ''}<th>Final</th><th>Title</th></tr></thead><tbody>
+        <div class="scroll"><table class="table"><thead><tr><th>Team</th>${showPlayoffs ? '<th>Playoffs</th>' : ''}${showPlayoffs && O.byeCount ? '<th>Bye</th>' : ''}<th>Final</th><th>Title</th>${places ? '<th>2nd</th><th>3rd</th>' : ''}</tr></thead><tbody>
         ${rows.map((r, i) => { const o = O.byRid[r]; const st = S.st[r];
           return `<tr><td class="t"><a href="${ml(r)}" style="text-decoration:none">${nm(r)}</a> <span class="note">${wl(st.wins, st.losses, st.ties)}</span></td>
             ${showPlayoffs ? `<td>${pctLabel(o.playoffs)}</td>` : ''}${showPlayoffs && O.byeCount ? `<td>${pctLabel(o.bye)}</td>` : ''}<td style="color:#C9D3D2">${pctLabel(o.final)}</td>
-            <td><span style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end"><span class="bar thick" style="width:60px;display:inline-block"><i style="width:${o.title * 100}%;background:${i === 0 ? GOLD : '#C9D3D2'}"></i></span>${pctLabel(o.title)}</span></td></tr>`; }).join('')}</tbody></table></div>
+            <td><span style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end"><span class="bar thick" style="width:60px;display:inline-block"><i style="width:${o.title * 100}%;background:${i === 0 ? GOLD : '#C9D3D2'}"></i></span>${pctLabel(o.title)}</span></td>${places ? `<td>${pctLabel(o.second || 0)}</td><td>${pctLabel(o.third || 0)}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>
         <span class="note">${showPlayoffs ? 'Every remaining regular-season game, then the playoff bracket (top ' + S.playoffTeams + (O.byeCount ? ', with first-round byes for the top ' + O.byeCount : '') + '), is played out using each team\'s scoring this season.' : 'The rest of the bracket is played out using each team\'s scoring this season. Games already played count as they happened.'}</span>`);
 }
 
