@@ -2,7 +2,7 @@
 // Finished seasons never change, so they are cached in the browser;
 // the current season is always fetched fresh.
 
-import { CONFIG } from './config.js?v=202612300930';
+import { CONFIG } from './config.js?v=202701010200';
 
 const API = 'https://api.sleeper.app/v1';
 const CACHE_VERSION = 'v7'; // v7: picks carry their draft slot, so traded picks can be valued
@@ -187,7 +187,7 @@ async function loadSeason(league, state, isCurrent) {
     scoredThrough,
     currentWeek: isCurrent ? state.week : null,
     users: users.map(u => ({ user_id: u.user_id, display_name: u.display_name, team_name: u.metadata && u.metadata.team_name, avatar: u.avatar })),
-    rosters: rosters.map(r => ({ roster_id: r.roster_id, owner_id: r.owner_id, taxi: r.taxi || [], reserve: r.reserve || [] })),
+    rosters: rosters.map(r => ({ roster_id: r.roster_id, owner_id: r.owner_id, taxi: r.taxi || [], reserve: r.reserve || [], players: r.players || [] })),
     winners, losers,
     picks: primary ? primary.picks : [],
     // Draft slot -> original roster, so a traded pick can be found in the draft (and valued at its slot).
