@@ -2,7 +2,7 @@
 // Finished seasons never change, so they are cached in the browser;
 // the current season is always fetched fresh.
 
-import { CONFIG } from './config.js?v=202701010210';
+import { CONFIG } from './config.js?v=202701011300';
 
 const API = 'https://api.sleeper.app/v1';
 const CACHE_VERSION = 'v7'; // v7: picks carry their draft slot, so traded picks can be valued
@@ -49,7 +49,7 @@ function idb(db, mode, fn) {
   });
 }
 
-async function cacheGet(key) {
+export async function cacheGet(key) {
   const k = PREFIX + CACHE_VERSION + ':' + key;
   const db = await openDb();
   if (db) {
@@ -64,7 +64,7 @@ async function cacheGet(key) {
   return v;
 }
 
-async function cacheSet(key, value) {
+export async function cacheSet(key, value) {
   const k = PREFIX + CACHE_VERSION + ':' + key;
   const db = await openDb();
   if (db) {
@@ -89,7 +89,7 @@ export async function clearSavedSeasons() {
 
 // Player names and positions. The full list is ~5 MB, so keep a slim copy for a day.
 async function loadPlayers() {
-  const cached = await cacheGet('players');
+  const cached = await cacheGet('players2');
   if (cached && Date.now() - cached.at < 24 * 3600 * 1000) return cached.players;
   const all = await get('/players/nfl');
   const players = {};
@@ -97,9 +97,9 @@ async function loadPlayers() {
     const p = all[id];
     const pos = p.position || (p.fantasy_positions && p.fantasy_positions[0]) || '';
     const name = pos === 'DEF' ? (p.last_name ? p.first_name + ' ' + p.last_name : id) : ((p.first_name || '') + ' ' + (p.last_name || '')).trim();
-    players[id] = [name || id, pos];
+    players[id] = [name || id, pos, p.team || null, p.injury_status || null];
   }
-  await cacheSet('players', { at: Date.now(), players });
+  await cacheSet('players2', { at: Date.now(), players });
   return players;
 }
 
@@ -179,6 +179,7 @@ async function loadSeason(league, state, isCurrent) {
     totalRosters: league.total_rosters,
     rosterPositions: league.roster_positions,
     playoffWeekStart: pstart,
+    scoring: league.scoring_settings || null,
     roundSpans, lastWeek,
     playoffTeams: league.settings.playoff_teams || 6,
     playoffSeedType: league.settings.playoff_seed_type || 0,
