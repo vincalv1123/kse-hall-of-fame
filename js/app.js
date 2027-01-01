@@ -1,12 +1,12 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701012030';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701012030';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701012030';
-import { winChances } from './livesim.js?v=202701012030';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701012030';
-import { helperHtml, bindHelper } from './helper.js?v=202701012030';
+import { CONFIG } from './config.js?v=202701012050';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701012050';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701012050';
+import { winChances } from './livesim.js?v=202701012050';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701012050';
+import { helperHtml, bindHelper } from './helper.js?v=202701012050';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -1829,6 +1829,8 @@ function openMatchup(key) {
   </div>`;
   dlg.dataset.key = key;
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  // The score row sticks right under the pinned title row while the lineups scroll.
+  const tr = dlg.querySelector('.modal-card > .line2'); if (tr) dlg.style.setProperty('--mt', Math.max(0, tr.offsetHeight - 18) + 'px');
   const c = dlg.querySelector('.close'); if (c) c.focus();
   // Player stat lines load after the pop-up opens (one request per week; the live week is always re-pulled).
   const ptsOf = pid => (A.players_points[pid] != null ? A.players_points[pid] : B.players_points[pid]) || 0;
