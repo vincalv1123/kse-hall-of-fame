@@ -1,11 +1,11 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701011250';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011250';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011250';
-import { winChances } from './livesim.js?v=202701011250';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011250';
+import { CONFIG } from './config.js?v=202701011330';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011330';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011330';
+import { winChances } from './livesim.js?v=202701011330';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011330';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -2672,6 +2672,11 @@ function runQuery(q) {
   if (!q.trim()) return '';
   const P = parseQuery(q, M);
   const html = answerQuery(M, P);
+  if (html && html.indexOf('data-odds-pending') >= 0) {
+    const S = M.seasons.find(s => s.isCurrent);
+    const wk = S && S.currentWeek && S.currentWeek <= S.lastWeek && S.currentWeek > S.scoredThrough ? S.currentWeek : null;
+    if (wk) runWinChances(S, wk).then(() => { const el = document.getElementById('results'); if (el && lastQuery === q && S.liveWP) el.innerHTML = runQuery(q); });
+  }
   if (html) return html;
   return `<div class="answer"><h2 class="ans-title">I couldn't tell what to look up.</h2>${HELP}</div>`;
 }
