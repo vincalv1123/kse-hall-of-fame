@@ -1,11 +1,12 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701011745';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011745';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011745';
-import { winChances } from './livesim.js?v=202701011745';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011745';
+import { CONFIG } from './config.js?v=202701011830';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011830';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011830';
+import { winChances } from './livesim.js?v=202701011830';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011830';
+import { helperHtml, bindHelper } from './helper.js?v=202701011830';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
@@ -2717,8 +2718,26 @@ function viewSearch() {
   return section(`<div class="eyebrow">${SEARCH_ICON} Stat search</div>
     <h1>Ask the archive. <span class="soft">Any manager, season, week or player.</span></h1>
     ${searchForm('search-q', lastQuery)}
-    <div class="chips">${(LG === CONFIG.leagues[0] ? EXAMPLES : examplesFor(M)).map(x => `<button type="button" class="chip ex" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`, 'hero') +
+    <div class="chips">${(LG === CONFIG.leagues[0] ? EXAMPLES : examplesFor(M)).map(x => `<button type="button" class="chip ex" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <button type="button" class="btn ghost sm" id="sh-open" style="margin-top:12px">Search helper: every search →</button>`, 'hero') +
     section(`<div id="results" aria-live="polite">${lastQuery ? runQuery(lastQuery) : HELP}</div>`);
+}
+// Search helper: the full list of questions, each with pickers for its blanks.
+function openHelper() {
+  const res = document.getElementById('results'); if (!res) return;
+  const b0 = document.getElementById('sh-back'); if (b0) b0.remove();
+  const cur = M.seasons.find(s => s.isCurrent && s.champion == null);
+  res.innerHTML = helperHtml(M, { place: !!LG.placeOdds, live: !!cur });
+  bindHelper(res, M, q => {
+    const input = document.getElementById('search-q'); if (input) input.value = q;
+    res.innerHTML = runQuery(q);
+    // Stays above the results (they redraw while odds are worked out) until the helper is opened again.
+    let back = document.getElementById('sh-back');
+    if (!back) { back = document.createElement('button'); back.type = 'button'; back.id = 'sh-back'; back.className = 'btn ghost sm'; back.style.marginBottom = '12px';
+      back.textContent = '← Every search'; back.addEventListener('click', openHelper); res.parentNode.insertBefore(back, res); }
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function bindSearch() {
   document.querySelectorAll('form[data-search]').forEach(f => f.addEventListener('submit', e => {
@@ -2727,6 +2746,8 @@ function bindSearch() {
     if (location.hash !== PX + 'search') { lastQuery = q; try { sessionStorage.setItem(qKey(), q); } catch (err) { /* ignore */ } location.hash = PX.slice(1) + 'search'; return; }
     document.getElementById('results').innerHTML = runQuery(q);
   }));
+  const sh = document.getElementById('sh-open');
+  if (sh) sh.addEventListener('click', openHelper);
   document.querySelectorAll('.chip.ex').forEach(b => b.addEventListener('click', () => {
     const input = document.getElementById('search-q');
     input.value = b.dataset.q;
