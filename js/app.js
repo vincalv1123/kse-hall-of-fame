@@ -1,12 +1,12 @@
 // Renders the Hall of Fame. Routes: #all, #search, #s<season>, #m-<managerId>[@season], #vs-<id>~<id>.
 // Leagues after the first get a prefix: #dynasty-all, #dynasty-s2025, …
 
-import { CONFIG } from './config.js?v=202701011850';
-import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011850';
-import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011850';
-import { winChances } from './livesim.js?v=202701011850';
-import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011850';
-import { helperHtml, bindHelper } from './helper.js?v=202701011850';
+import { CONFIG } from './config.js?v=202701011900';
+import { loadAll, loadLiveWeek, loadWeekStats, clearSavedSeasons } from './data.js?v=202701011900';
+import { buildModel, optimalPoints, rerunOdds } from './model.js?v=202701011900';
+import { winChances } from './livesim.js?v=202701011900';
+import { parse as parseQuery, answer as answerQuery, EXAMPLES, HELP, examplesFor } from './search.js?v=202701011900';
+import { helperHtml, bindHelper } from './helper.js?v=202701011900';
 
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
